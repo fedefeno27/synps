@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SYNPS tutorial</title>
+<style>
+/*THEME*/
+:root {
+  --bg: #0b0f0c; --surface: #111813; --surface-2: #18221a; --ink: #dfeadf; --muted: #a3b5a6; --line: #263428;
+  --accent: #4ade80; --accent-ink: #062b12; --accent-soft: #1b312d;
+  --cmd-bg: #050806; --cmd-ink: #e6f4e8; --cmd-prompt: #4ade80; --out-bg: #0e1510; --out-ink: #c5d6c8; --bad: #fca5a5;
+  --font-body: "Urbanist Variable", Urbanist, system-ui, sans-serif; --font-head: var(--font-body); --font-mono: "Cascadia Code", Consolas, monospace;
+  --radius: 34px; --radius-md: 22px; --radius-sm: 14px; --shadow: none; --border-w: 1px; --head-weight: 600; --head-transform: none; --head-spacing: -.02em;
+}
+/*END THEME*/
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 500 17px/1.7 var(--font-body); }
+a { color: var(--accent); }
+.layout { display: grid; grid-template-columns: 240px minmax(0, 1fr); max-width: 1180px; margin: 0 auto; gap: 40px; padding: 40px 24px 80px; }
+
+/* Navigation, grouped by part */
+nav { position: sticky; top: 24px; align-self: start; font-size: 15px; }
+nav .group { margin-bottom: 18px; }
+nav .group-label { font: var(--head-weight) 12px/1.4 var(--font-head); text-transform: uppercase; letter-spacing: 1.2px; color: var(--accent); margin: 0 0 6px 10px; }
+nav a { display: block; padding: 8px 12px; border-radius: var(--radius-sm); color: var(--ink); text-decoration: none; }
+nav a:hover { background: var(--surface-2); }
+
+/* Headings */
+h1, h2, h3 { font-family: var(--font-head); font-weight: var(--head-weight); text-transform: var(--head-transform); letter-spacing: var(--head-spacing); line-height: 1.2; }
+h1 { font-size: 44px; margin: 0 0 12px; }
+.part { margin-top: 56px; }
+.part-label { display: inline-block; font: var(--head-weight) 13px/1 var(--font-head); text-transform: uppercase; letter-spacing: 1.5px; color: var(--accent-ink); background: var(--accent); padding: 6px 14px; border-radius: 999px; margin: 0 0 10px; }
+h2 { font-size: 30px; margin: 0 0 6px; }
+.part-intro { color: var(--muted); margin: 0 0 20px; max-width: 68ch; }
+h3 { font-size: 21px; margin: 0 0 8px; }
+
+/* Text */
+p, li { max-width: 68ch; }
+.lead { font-size: 20px; color: var(--muted); margin: 0 0 28px; }
+code { font: 0.86em var(--font-mono); background: var(--cmd-bg); padding: 1px 6px; border-radius: 8px; }
+
+/* Cards cluster one section each */
+.card { background: var(--surface); border: var(--border-w) solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); padding: 28px 32px; margin-bottom: 20px; }
+.card > p:last-child { margin-bottom: 0; }
+
+/* Quick reference grid */
+.quick { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.quick div { background: var(--surface); border: var(--border-w) solid var(--line); border-radius: var(--radius-md); padding: 16px 18px; box-shadow: var(--shadow); }
+.quick b { display: block; font: var(--head-weight) 13px var(--font-head); text-transform: uppercase; letter-spacing: 1px; color: var(--accent); margin-bottom: 6px; }
+.quick code { display: inline-block; margin: 2px 0; }
+.quick span { display: block; color: var(--muted); font-size: 15px; line-height: 1.5; margin-top: 6px; }
+
+/* Examples: labelled command and output blocks */
+/* One flat terminal block per example: bright command, dimmer output below */
+.ex { margin: 26px 0 0; }
+.ex figcaption { font: var(--head-weight) 14px var(--font-head); color: var(--accent); margin-bottom: 8px; }
+.ex pre { margin: 0; padding: 0 18px; background: var(--cmd-bg); font: 14.5px/1.65 var(--font-mono); white-space: pre-wrap; overflow-wrap: anywhere; }
+.ex pre:first-of-type { padding-top: 14px; border-radius: var(--radius-sm) var(--radius-sm) 0 0; }
+.ex pre:last-of-type { padding-bottom: 14px; border-radius: 0 0 var(--radius-sm) var(--radius-sm); }
+.ex pre:only-of-type { border-radius: var(--radius-sm); }
+.cmd { color: var(--cmd-ink); font-weight: 600; }
+.cmd + .out { padding-top: 6px; }
+.out { color: var(--out-ink); opacity: 0.85; }
+.p { color: var(--cmd-prompt); user-select: none; }
+.bad { color: var(--bad); font-weight: 700; }
+
+/* Table and note */
+table { border-collapse: collapse; width: 100%; font-size: 16px; margin-top: 8px; }
+th, td { text-align: left; padding: 10px 12px; border-bottom: var(--border-w) solid var(--line); vertical-align: top; }
+th { font: var(--head-weight) 13px var(--font-head); text-transform: uppercase; letter-spacing: 1px; color: var(--muted); background: var(--surface-2); }
+.note { background: var(--accent-soft); border: 1px solid var(--accent); padding: 12px 16px; border-radius: var(--radius-sm); margin: 18px 0 0; }
+
+@media (max-width: 900px) { .layout { grid-template-columns: 1fr; } nav { position: static; } .quick { grid-template-columns: 1fr; } .card { padding: 20px; } }
+</style>
+</head>
+<body>
+<div class="layout">
+<nav>
+  <div class="group"><p class="group-label">Overview</p><a href="#top">Quick reference</a></div>
+  <div class="group"><p class="group-label">1. Get started</p><a href="#install">Install</a><a href="#init">Set up a Host Project</a></div>
+  <div class="group"><p class="group-label">2. What the agent does</p><a href="#session">Hooks in a session</a></div>
+  <div class="group"><p class="group-label">3. Commands</p><a href="#record">Record</a><a href="#recall">Recall</a><a href="#brief">Brief a sub-agent</a><a href="#reverse">Reverse a Decision</a><a href="#review">Review and check</a><a href="#viewer">See the Knowledge Base</a></div>
+  <div class="group"><p class="group-label">4. Reference</p><a href="#commands">All commands</a><a href="#files">Where things live</a></div>
+</nav>
+<main>
+
+<header id="top">
+  <h1>SYNPS tutorial</h1>
+  <p class="lead">SYNPS gives a coding agent a Knowledge Base of Decisions, Glossary Terms and Project Status that it reads in small slices. The examples follow one small project, an HTTP API client, and come from a real run.</p>
+  <div class="quick">
+    <div><b>Set up</b><code>synps start</code><span>Once per Host Project. Never commits.</span></div>
+    <div><b>Record</b><code>synps add</code> <code>synps alias</code> <code>synps status set</code><span>Each write is validated and committed alone.</span></div>
+    <div><b>Recall</b><code>synps search</code> <code>synps show</code><span>One line per hit, or one full Entry.</span></div>
+    <div><b>Brief</b><code>synps brief &lt;task&gt;</code><span>Size-capped context for a sub-agent.</span></div>
+    <div><b>Reverse</b><code>synps add --replaces</code><span>Only action that needs your approval.</span></div>
+    <div><b>Maintain</b><code>synps review</code> <code>synps check</code><span>See new Entries; validate all of them.</span></div>
+  </div>
+</header>
+
+<div class="part">
+  <p class="part-label">Part 1</p>
+  <h2>Get started</h2>
+  <p class="part-intro">Install the tool once, then set up each repo you want the agent to remember things in.</p>
+
+  <section class="card" id="install">
+    <h3>Install once per machine</h3>
+    <p>Run this from the SYNPS repo. The hooks call <code>synps</code> by name, so it must be on PATH.</p>
+    <figure class="ex"><figcaption>Install</figcaption>
+<pre class="cmd"><span class="p">$ </span>uv tool install --editable .
+<span class="p">$ </span>synps --help</pre></figure>
+    <p><code>synps &lt;command&gt; --help</code> shows the options of one command. All of them are listed in <a href="#commands">All commands</a>.</p>
+    <figure class="ex"><figcaption>Run the SYNPS tests</figcaption>
+<pre class="cmd"><span class="p">$ </span>uv run pytest</pre></figure>
+  </section>
+
+  <section class="card" id="init">
+    <h3>Set up a Host Project</h3>
+    <p>In the root of any git repo. <code>synps start</code> only adds to existing files and never commits, so review what it wrote and commit it yourself.</p>
+    <figure class="ex"><figcaption>Set up</figcaption>
+<pre class="cmd"><span class="p">$ </span>synps start</pre>
+<pre class="out">created knowledge/.gitignore
+created knowledge/status/project-status.md
+created .claude/skills/syn/SKILL.md
+created .claude/settings.json
+created AGENTS.md
+created CLAUDE.md</pre></figure>
+    <figure class="ex"><figcaption>Commit</figcaption>
+<pre class="cmd"><span class="p">$ </span>git add -A &amp;&amp; git commit -m "Set up SYNPS"</pre></figure>
+    <p class="note">Rerun <code>synps start</code> after upgrading SYNPS to refresh the Skill and hooks. It is safe to rerun.</p>
+    <p class="note">In Claude Code, type <code>/syn &lt;command&gt;</code> to run any command: <code>/syn start</code>, <code>/syn end</code>, <code>/syn status</code>.</p>
+  </section>
+</div>
+
+<div class="part">
+  <p class="part-label">Part 2</p>
+  <h2>What the agent does</h2>
+  <p class="part-intro">In a Claude Code session you run nothing. The hooks and the Skill do the work.</p>
+
+  <section class="card" id="session">
+    <h3>Hooks in a session</h3>
+    <table>
+      <tr><th>When</th><th>What SYNPS does</th></tr>
+      <tr><td>Session start, <code>/clear</code>, compaction</td><td>Prints Project Status and how many Decisions are active. The Decisions that match your words arrive with each message.</td></tr>
+      <tr><td>Each message you send</td><td>Injects the top 3 matching Entries as <code>id | title</code> lines.</td></tr>
+      <tr><td>Agent finishes a turn that changed files</td><td>Starts a background recorder and returns at once, so the turn is never blocked. A small model (Haiku) reads the turn and proposes the Decisions it made; SYNPS checks each one and commits it. A later message starts with <code>synps: recorded</code> and the Entries recorded since your previous message (at most 5 named, the rest counted), plus <code>updated N Entries</code> when aliases were added to existing ones. Problems go to <code>.git/synps-recorder.log</code>.</td></tr>
+      <tr><td>Agent delegates to a sub-agent</td><td>The Skill tells it to pass <code>synps brief &lt;task&gt;</code> as the context.</td></tr>
+    </table>
+    <figure class="ex"><figcaption>Seen by the agent at session start</figcaption>
+<pre class="out">Goal: ship the API client.
+Done: httpx client.
+Next: retries.
+Blockers: none.
+
+1 active Decision: synps search &lt;words&gt; before a design choice.</pre></figure>
+    <figure class="ex"><figcaption>Injected when you ask "add retries to the http client"</figcaption>
+<pre class="out">2026-11-02-httpx-http-calls | Use httpx for HTTP calls
+api-client | API Client</pre></figure>
+    <figure class="ex"><figcaption>Injected with your next message, after the agent changed files and recorded a Decision</figcaption>
+<pre class="out">synps: recorded 2026-11-29-retry-backoff.
+api-client | API Client
+2026-11-29-httpx-http-calls | Use httpx for HTTP calls</pre></figure>
+    <figure class="ex"><figcaption>Injected with your next message, after the agent recorded a Decision and added aliases to two existing Entries</figcaption>
+<pre class="out">synps: recorded 2026-11-29-call-timeout; updated 2 Entries.
+2026-11-29-call-timeout | Time out calls after ten seconds
+2026-11-29-httpx-http-calls | Use httpx for HTTP calls
+2026-11-29-retry-failed-calls | Retry failed calls three times</pre></figure>
+    <figure class="ex"><figcaption>Committed by the background recorder after you asked "make load in config.py parse the file as TOML with tomllib"</figcaption>
+<pre class="out">---
+id: 2026-12-02-config-toml-format
+type: decision
+title: Config files are parsed as TOML with tomllib, returning a dict
+tags: [config, format]
+aliases: [config file format, how to parse config, toml parsing, load config function, tomllib usage, config.py load, binary mode toml]
+evidence: [config.py]
+---
+Context: config.py exposes load(path) to read project configuration files.
+Choice: load() opens the file in binary mode and returns the dict from tomllib.load.
+Alternatives: not stated in the turn.
+Why: requested by the user.</pre></figure>
+    <figure class="ex"><figcaption>Injected with your next message: the agent updated Project Status, the recorder added the Decision</figcaption>
+<pre class="out">synps: recorded project-status, 2026-12-02-config-toml-format.
+2026-12-02-config-toml-format | Config files are parsed as TOML with tomllib, returning a dict</pre></figure>
+    <figure class="ex"><figcaption>Injected with your message when git is not installed: the hooks cannot tell what changed, so they say so</figcaption>
+<pre class="out">synps: git not found; install git</pre></figure>
+    <p class="note">Decisions are recorded without asking you. The agent asks you only before replacing one (<a href="#reverse">Reverse a Decision</a>).</p>
+  </section>
+</div>
+
+<div class="part">
+  <p class="part-label">Part 3</p>
+  <h2>Commands</h2>
+  <p class="part-intro">What the agent runs for you, and what you can run by hand.</p>
+
+  <section class="card" id="record">
+    <h3>Record</h3>
+    <p>Each write is validated and committed alone, so a bad Entry is undone with one <code>git revert</code>. A Decision needs Evidence: a file inside the project, a commit or a Jira key, and it must exist.</p>
+    <figure class="ex"><figcaption>A Decision</figcaption>
+<pre class="cmd"><span class="p">$ </span>synps add "Use httpx for HTTP calls" --evidence src/api.py --tag http \
+    --body "Need async HTTP. Chose httpx over requests and aiohttp: one API for sync and async."</pre>
+<pre class="out">added 2026-11-02-httpx-http-calls</pre></figure>
+    <figure class="ex"><figcaption>A Glossary Term</figcaption>
+<pre class="cmd"><span class="p">$ </span>synps add "API Client" --type term --body "The module in src/api.py that talks to the remote service."</pre>
+<pre class="out">added api-client</pre></figure>
+    <p>Aliases are other words, spellings and short questions that should find an Entry whose own words differ from the user's. The agent writes 8-15 with each Entry, each as one <code>--alias</code>.</p>
+    <figure class="ex"><figcaption>Aliases: neither "backoff" nor "server down" is in the title or body</figcaption>
+<pre class="cmd"><span class="p">$ </span>synps add "Retry failed calls three times" --evidence src/api.py --tag http \
+    --alias backoff --alias "what happens when the server is down?" \
+    --body "Calls fail on flaky networks. Retry three times with a growing delay; no retry for 4xx."</pre>
+<pre class="out">added 2026-11-29-retry-failed-calls</pre>
+<pre class="cmd"><span class="p">$ </span>synps search server down</pre>
+<pre class="out">2026-11-29-retry-failed-calls | Retry failed calls three times | Calls fail on flaky networks. Retry three times with a growing delay; no retry for 4xx.</pre>
+<pre class="cmd"><span class="p">$ </span>synps show 2026-11-29-retry-failed-calls</pre>
+<pre class="out">---
+id: 2026-11-29-retry-failed-calls
+type: decision
+title: Retry failed calls three times
+tags: [http]
+aliases: [backoff, 'what happens when the server is down?']
+evidence: [src/api.py]
+---
+Calls fail on flaky networks. Retry three times with a growing delay; no retry for 4xx.</pre></figure>
+    <p>Aliases are the one field added after recording. When a search misses an Entry the agent later finds, it adds the words that failed, so the same search finds it next time. Only the aliases line changes, in its own commit.</p>
+    <figure class="ex"><figcaption>Teach search a word it missed</figcaption>
+<pre class="cmd"><span class="p">$ </span>synps search wifi</pre>
+<pre class="out">no matches</pre>
+<pre class="cmd"><span class="p">$ </span>synps alias 2026-11-29-retry-failed-calls "wifi drops"</pre>
+<pre class="out">added 1 alias to 2026-11-29-retry-failed-calls</pre>
+<pre class="cmd"><span class="p">$ </span>synps search wifi</pre>
+<pre class="out">2026-11-29-retry-failed-calls | Retry failed calls three times | Calls fail on flaky networks. Retry three times with a growing delay; no retry for 4xx.</pre></figure>
+    <figure class="ex"><figcaption>Project Status, replaced whole from stdin</figcaption>
+<pre class="cmd"><span class="p">$ </span>synps status set --body - &lt;&lt;'EOF'
+Goal: ship the API client.
+Done: httpx client.
+Next: retries.
+Blockers: none.
+EOF</pre>
+<pre class="out">updated Project Status</pre></figure>
+    <figure class="ex"><figcaption>One commit per write</figcaption>
+<pre class="cmd"><span class="p">$ </span>git log --oneline</pre>
+<pre class="out">eded8bc Update Project Status
+4eb0d57 Record term api-client: API Client
+dbb579a Record decision 2026-11-02-httpx-http-calls: Use httpx for HTTP calls
+902224d Add API client</pre></figure>
+    <figure class="ex"><figcaption>Secrets are refused</figcaption>
+<pre class="cmd"><span class="p">$ </span>synps add "Leak" --evidence src/api.py --body "password=hunter2"</pre>
+<pre class="out"><span class="bad">rejected: contains secret-like content</span></pre></figure>
+    <figure class="ex"><figcaption>An empty Project Status is refused, so a failed pipe never wipes it</figcaption>
+<pre class="cmd"><span class="p">$ </span>printf "" | synps status set --body -</pre>
+<pre class="out"><span class="bad">rejected: Project Status is empty</span></pre></figure>
+  </section>
+
+  <section class="card" id="recall">
+    <h3>Recall</h3>
+    <p>Search prints one line per hit. Narrow it with <code>--type decision|term</code>, <code>--tag &lt;tag&gt;</code> or <code>--limit &lt;n&gt;</code>.</p>
+    <figure class="ex"><figcaption>Search</figcaption>
+<pre class="cmd"><span class="p">$ </span>synps search http</pre>
+<pre class="out">2026-11-02-httpx-http-calls | Use httpx for HTTP calls | Need async HTTP. Chose httpx over requests and aiohttp: one API for sync and async.</pre></figure>
+    <figure class="ex"><figcaption>No match: search retries with the closest indexed word and says so</figcaption>
+<pre class="cmd"><span class="p">$ </span>synps search asynch</pre>
+<pre class="out">no matches for asynch; closest indexed word: async*
+2026-11-02-httpx-http-calls | Use httpx for HTTP calls | Need async HTTP. Chose httpx over requests and aiohttp: one API for sync and async.</pre></figure>
+    <p>To find exact words, put them in double quotes: a quoted phrase matches only those words in that order, with no other word forms, no match inside a longer word and no closest-word retry. Unquoted words around it still rank the hits. In a shell, keep the quotes inside the argument, as below. The prompt hook and <code>synps brief</code> ignore quotes.</p>
+    <figure class="ex"><figcaption>Any word, then the exact phrase</figcaption>
+<pre class="cmd"><span class="p">$ </span>synps search http calls --limit 4</pre>
+<pre class="out">2026-11-02-httpx-http-calls | Use httpx for HTTP calls | Need async HTTP. Chose httpx over requests and aiohttp: one API for sync and async.
+2026-12-02-every-call-times | Every call times out after 10 seconds | ...a hung call blocked the whole sync. Choice: a 10 s timeout on connect and read...
+2026-12-02-retry-failed-calls | Retry failed calls with exponential backoff | ...the API drops about 1% of calls. Choice: retry up to 3 times, waiting 1, 2...
+2026-12-02-cache-get-responses | Cache GET responses for 60 seconds | ...the dashboard repeats the same GET calls. Choice: an in-memory cache keyed by URL, 60...</pre>
+<pre class="cmd"><span class="p">$ </span>synps search '"http calls"' --limit 4</pre>
+<pre class="out">2026-11-02-httpx-http-calls | Use httpx for HTTP calls | Need async HTTP. Chose httpx over requests and aiohttp: one API for sync and async.</pre></figure>
+    <p class="note">Only searches you or the agent run are logged to <code>knowledge/.misses.log</code> when nothing matches. Your messages to the agent never are, and the prompt hook never guesses a closest word.</p>
+    <figure class="ex"><figcaption>Show one Entry</figcaption>
+<pre class="cmd"><span class="p">$ </span>synps show 2026-11-02-httpx-http-calls</pre>
+<pre class="out">---
+id: 2026-11-02-httpx-http-calls
+type: decision
+title: Use httpx for HTTP calls
+tags: [http]
+evidence: [src/api.py]
+---
+Need async HTTP. Chose httpx over requests and aiohttp: one API for sync and async.</pre></figure>
+    <figure class="ex"><figcaption>Project Status</figcaption>
+<pre class="cmd"><span class="p">$ </span>synps status</pre>
+<pre class="out">Goal: ship the API client.
+Done: httpx client.
+Next: retries.
+Blockers: none.</pre></figure>
+    <figure class="ex"><figcaption>A Project Status file edited by hand into an invalid Entry is refused by <code>status</code> and <code>brief</code>; the session start hook prints the same line as a warning</figcaption>
+<pre class="cmd"><span class="p">$ </span>synps status</pre>
+<pre class="out"><span class="bad">rejected: Project Status is invalid: missing front matter; run synps check</span></pre></figure>
+  </section>
+
+  <section class="card" id="brief">
+    <h3>Brief a sub-agent</h3>
+    <p>A Brief collects Project Status, the matching Decisions and the Glossary Terms they use, up to <code>SYNPS_BRIEF_MAX</code> tokens (default 1500). The agent hands it to a sub-agent instead of writing the context by hand.</p>
+    <figure class="ex"><figcaption>Brief</figcaption>
+<pre class="cmd"><span class="p">$ </span>synps brief add retries to the API client</pre>
+<pre class="out">## Project Status
+Goal: ship the API client.
+Done: httpx client.
+Next: retries.
+Blockers: none.
+
+## Decisions
+### 2026-11-02-httpx-http-calls | Use httpx for HTTP calls
+Need async HTTP. Chose httpx over requests and aiohttp: one API for sync and async.
+
+## Glossary Terms
+**API Client**: The module in src/api.py that talks to the remote service.
+
+Keep tool outputs small: use synps search/show, read only the lines you need, and filter command output.</pre></figure>
+  </section>
+
+  <section class="card" id="reverse">
+    <h3>Reverse a Decision</h3>
+    <p>Old Entries are never edited. A new Decision replaces the old one, and the agent asks you first.</p>
+    <figure class="ex"><figcaption>Replace</figcaption>
+<pre class="cmd"><span class="p">$ </span>synps add "Use aiohttp for HTTP calls" --slug aiohttp-http \
+    --replaces 2026-11-02-httpx-http-calls --evidence src/api.py \
+    --body "httpx lacked feature X; switched to aiohttp."</pre>
+<pre class="out">added 2026-11-02-aiohttp-http</pre></figure>
+    <figure class="ex"><figcaption>Search now returns only the active Decision</figcaption>
+<pre class="cmd"><span class="p">$ </span>synps search http</pre>
+<pre class="out">2026-11-02-aiohttp-http | Use aiohttp for HTTP calls | httpx lacked feature X; switched to aiohttp.</pre></figure>
+    <figure class="ex"><figcaption>--history includes the Replaced one</figcaption>
+<pre class="cmd"><span class="p">$ </span>synps search http --history</pre>
+<pre class="out">2026-11-02-httpx-http-calls | Use httpx for HTTP calls | Need async HTTP. ... [replaced by 2026-11-02-aiohttp-http]
+2026-11-02-aiohttp-http | Use aiohttp for HTTP calls | httpx lacked feature X; switched to aiohttp.</pre></figure>
+    <figure class="ex"><figcaption>The old Entry points to its replacement</figcaption>
+<pre class="cmd"><span class="p">$ </span>synps show 2026-11-02-httpx-http-calls</pre>
+<pre class="out">...
+Need async HTTP. Chose httpx over requests and aiohttp: one API for sync and async.
+replaced_by: 2026-11-02-aiohttp-http</pre></figure>
+  </section>
+
+  <section class="card" id="review">
+    <h3>Review and check</h3>
+    <p><code>synps review</code> lists the Entries the agent recorded since your last review, then marks them reviewed. To undo one, <code>git revert</code> its commit. <code>synps check</code> validates every Entry, link and piece of Evidence, and exits 1 on any problem. Evidence that has gone missing since recording is only a warning: the Decision stays valid and keeps its Replacement.</p>
+    <figure class="ex"><figcaption>Review</figcaption>
+<pre class="cmd"><span class="p">$ </span>synps review</pre>
+<pre class="out">2026-11-02-aiohttp-http | Use aiohttp for HTTP calls [replaces 2026-11-02-httpx-http-calls]</pre></figure>
+    <figure class="ex"><figcaption>Check</figcaption>
+<pre class="cmd"><span class="p">$ </span>synps check</pre>
+<pre class="out">ok: 3 entries</pre></figure>
+    <figure class="ex"><figcaption>After src/retry.py was deleted: a warning, not an invalid Entry</figcaption>
+<pre class="cmd"><span class="p">$ </span>synps review</pre>
+<pre class="out">2026-11-02-retry | Retry three times [evidence not found: src/retry.py]</pre>
+<pre class="cmd"><span class="p">$ </span>synps check</pre>
+<pre class="out"><span class="bad">knowledge/decisions/2026-11-02-retry.md: evidence not found: src/retry.py</span></pre></figure>
+  </section>
+  <section class="card" id="viewer">
+    <h3>See the Knowledge Base</h3>
+    <p><code>synps viewer</code> starts the Viewer: a local, read-only page that maps every Entry, its links and Replacements, and lists what needs attention. It updates live while the agent records.</p>
+    <figure class="ex"><figcaption>Viewer</figcaption>
+<pre class="cmd"><span class="p">$ </span>synps viewer</pre>
+<pre class="out">Viewer running at http://127.0.0.1:64174 (Ctrl+C to stop)</pre></figure>
+    <p>The search box finds Entries as <code>synps search</code> does: any word may match, word forms match (<em>decide</em> finds <em>decision</em>), the best hits come first, and a misspelt word falls back to the closest indexed one. Entries that only contain the typed text follow, so a half-typed word still narrows the list. Type <code>"http calls"</code> in double quotes to list only Entries with those exact words.</p>
+    <figure class="ex"><figcaption>Search box</figcaption>
+<pre class="out">timeouts  2026-12-02-every-call-times
+licence   2026-12-02-license-client-under
+caching   2026-12-02-cache-get-responses</pre></figure>
+    <p>Aliases count too, and the full Entry lists them under <b>Aliases</b>, below Tags. Neither search below shares a word with its Entry's title or body:</p>
+    <figure class="ex"><figcaption>Search box, found through aliases</figcaption>
+<pre class="out">try again    2026-12-02-retry-failed-calls
+open source  2026-12-02-license-client-under</pre></figure>
+    <p class="note">In Claude Code, <code>/syn viewer</code> opens it. Use <code>--port &lt;n&gt;</code> for a fixed port and <code>--no-open</code> to skip opening the browser.</p>
+    <p>The search box above the Entry list matches ids, titles, bodies, labels and dates, written either way: <code>2026-11</code> or <code>29 nov</code>. Under it, choose where to search: the current view (for example <b>Active Decisions</b>) or <b>Everything</b>, which searches the whole Knowledge Base while keeping your view. <b>Order</b> sorts the list <b>Newest first</b> or <b>Oldest first</b> by Decision date; Entries without a date follow, in their usual order.</p>
+    <p>On the 3D map, Decisions are green spheres, Glossary Terms blue diamonds and Project Status a white cube, which always stays visible and lit, whatever the view, search, selection or legend filter. Rings mean something else: a white ring marks the selected Entry, a red or amber ring an Entry with a problem.</p>
+    <p>On the 3D map, click <b>Decision</b> or <b>Term</b> in the legend to show only that type, with Project Status kept; click <b>All</b> to show every type. Links are always drawn in faint grey; select a node and its own links light up green. Click the same button again to go back.</p>
+    <p>The warning button on the left rail opens <b>Needs attention</b>; press it again to go back to Active Decisions. Select an Entry with a problem: under its problems in the detail panel, <b>Copy fix request</b>, drawn in the same red (or amber, for warnings only) as the problems, copies them with instructions for the agent. Paste it into Claude Code. The Viewer stays read-only; the agent does the fixing. A replaced Entry is never edited, so it shows no problems: its Replacement is the fix.</p>
+    <figure class="ex"><figcaption>Copied fix request</figcaption>
+<pre class="out">Fix these SYNPS Knowledge Base problems. Confirm each one first. An invalid file may be corrected or removed;
+a valid Entry is never edited: record a new one with synps add, and ask me before --replaces.
+
+- 2026-11-27-cache-layer: Warning: Evidence not found: src/cache.py. Validity is unchanged.</pre></figure>
+    <p>To go back to an old version, select a Decision and pick a <b>Replaced</b> date in its version history. <b>Restore this version</b> appears only then, with the <i>Replaced by a newer version</i> note on its right, and asks you to confirm; <b>Confirm and copy restore request</b> copies a request for the agent, and your confirmation is the approval it needs to replace the current Decision. The agent records a new Decision copying the old one; nothing is deleted or edited.</p>
+    <figure class="ex"><figcaption>Copied restore request</figcaption>
+<pre class="out">Restore the SYNPS Decision 2026-12-02-every-call-times ("Every call times out after 10 seconds"). I approve this --replaces of 2026-12-02-call-timeout.
+Run synps show 2026-12-02-every-call-times, then synps add with the same title, tags, Evidence and body, the body ending "Restored from 2026-12-02-every-call-times.",
+--slug every-call-times --replaces 2026-12-02-call-timeout. Never edit the old Entry file.</pre></figure>
+  </section>
+</div>
+
+<div class="part">
+  <p class="part-label">Part 4</p>
+  <h2>Reference</h2>
+  <p class="part-intro">Entries are Markdown files and are the source of truth.</p>
+
+  <section class="card" id="commands">
+    <h3>All commands</h3>
+    <p>Repeatable options (<code>--tag</code>, <code>--alias</code>, <code>--evidence</code>) can be given more than once. <code>--body -</code> reads the body from stdin.</p>
+    <table>
+      <tr><th>Command</th><th>What it does</th><th>Options</th></tr>
+      <tr><td><code>synps start</code></td><td>Sets up the current folder as a Host Project: Knowledge Base, Skill, hooks, <code>AGENTS.md</code> line. Safe to rerun; never commits.</td><td></td></tr>
+      <tr><td><code>synps end</code></td><td>Removes the Skill, hooks and <code>AGENTS.md</code> line. <code>knowledge/</code> stays; <code>synps start</code> brings it all back. Never commits.</td><td></td></tr>
+      <tr><td><code>synps search &lt;words&gt;</code></td><td>One line per matching Entry: <code>id | title | snippet</code>. Any word may match; a phrase in double quotes must match exactly. With no match and nothing quoted, retries with the closest indexed words and names them; the query is logged to <code>.misses.log</code>.</td><td><code>--type decision|term|status</code><br><code>--tag &lt;tag&gt;</code><br><code>--history</code> include Replaced Decisions<br><code>--limit &lt;n&gt;</code> default 10</td></tr>
+      <tr><td><code>synps show &lt;id&gt;</code></td><td>One full Entry, plus the Decision that replaced it if any.</td><td></td></tr>
+      <tr><td><code>synps viewer</code></td><td>Starts the Viewer, a read-only page over the Knowledge Base, until Ctrl+C.</td><td><code>--port &lt;n&gt;</code> default any free one<br><code>--no-open</code> do not open the browser</td></tr>
+      <tr><td><code>synps add &lt;title&gt;</code></td><td>Validates, writes and commits one new Entry. A Decision needs Evidence.</td><td><code>--type decision|term</code> default decision<br><code>--slug &lt;words&gt;</code> 1-3 lowercase words for the id<br><code>--tag &lt;tag&gt;</code><br><code>--alias &lt;word|question&gt;</code> other words that should find it<br><code>--evidence &lt;path|commit|Jira key&gt;</code><br><code>--body &lt;text|-&gt;</code><br><code>--replaces &lt;id&gt;</code> ask the user first</td></tr>
+      <tr><td><code>synps alias &lt;id&gt; &lt;words&gt;...</code></td><td>Adds aliases to an existing Decision or Glossary Term and commits only that change.</td><td></td></tr>
+      <tr><td><code>synps status</code></td><td>Prints Project Status.</td><td><code>--hook</code> read SessionStart JSON on stdin and also count active Decisions</td></tr>
+      <tr><td><code>synps status set</code></td><td>Validates, writes and commits a new Project Status, replacing the old one.</td><td><code>--body &lt;text|-&gt;</code> required: goal, done, next, blockers</td></tr>
+      <tr><td><code>synps brief &lt;task&gt;</code></td><td>Size-capped Brief for one task: Project Status, top Decisions, their Glossary Terms. Cap set by <code>SYNPS_BRIEF_MAX</code> (default 1500 tokens).</td><td></td></tr>
+      <tr><td><code>synps review</code></td><td>Lists Entries recorded since the last review, then marks them reviewed. Invalid Entries show their reason; missing Evidence shows as a warning.</td><td></td></tr>
+      <tr><td><code>synps check</code></td><td>Validates every Entry, link and piece of Evidence; exits 1 on any problem.</td><td></td></tr>
+      <tr><td><code>synps hook prompt</code></td><td>UserPromptSubmit hook: prints what the previous task recorded (<code>synps: recorded &lt;ids&gt;</code>), then the top 3 Entries matching the user's message. Called by Claude Code, not by hand.</td><td></td></tr>
+      <tr><td><code>synps hook stop</code></td><td>Stop hook: prints nothing and never blocks; notes which Entries the task recorded and, if it changed files, starts the background recorder. Called by Claude Code, not by hand.</td><td></td></tr>
+    </table>
+  </section>
+
+  <section class="card" id="files">
+    <h3>Where things live</h3>
+    <table>
+      <tr><th>Path</th><th>Purpose</th></tr>
+      <tr><td><code>AGENTS.md</code></td><td>One line points the agent to the SYNPS Skill.</td></tr>
+      <tr><td><code>CLAUDE.md</code></td><td>Imports <code>@AGENTS.md</code>.</td></tr>
+      <tr><td><code>.claude/skills/syn/SKILL.md</code></td><td>The <code>/syn</code> Skill: teaches the agent the synps commands.</td></tr>
+      <tr><td><code>.claude/settings.json</code></td><td>SessionStart, UserPromptSubmit and Stop hooks.</td></tr>
+      <tr><td><code>knowledge/decisions/&lt;date&gt;-&lt;slug&gt;.md</code></td><td>One Decision per file.</td></tr>
+      <tr><td><code>knowledge/glossary/&lt;slug&gt;.md</code></td><td>One Glossary Term per file.</td></tr>
+      <tr><td><code>knowledge/status/project-status.md</code></td><td>The current Project Status.</td></tr>
+      <tr><td><code>knowledge/.index.sqlite</code></td><td>Derived search index. Ignored by git, rebuilt automatically.</td></tr>
+        <tr><td><code>knowledge/.misses.log</code></td><td>Searches that found nothing, for spotting gaps. Only explicit <code>synps search</code> queries, never your messages. Ignored by git.</td></tr>
+    </table>
+  </section>
+</div>
+
+</main>
+</div>
+</body>
+</html>

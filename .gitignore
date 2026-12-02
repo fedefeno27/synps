@@ -1,0 +1,18 @@
+.venv/
+__pycache__/
+*.egg-info/
+.agents/
+.claude/settings.local.json
+.claude/skills/*
+!.claude/skills/syn/
+skills-lock.json
+
+# Local only
+docs/agents/
+hook-debug-*/
+.pytest_cache/
+
+# Viewer build tooling
+viewer/node_modules/
+node_modules/
+*~lock~
