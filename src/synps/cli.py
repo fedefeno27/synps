@@ -1,6 +1,5 @@
 """Command-line entry point for SYNPS."""
 
-import json
 import shutil
 import sys
 from collections.abc import Callable, Iterator
@@ -11,7 +10,7 @@ from typing import Annotated
 
 import typer
 
-from synps import entries, git, hooks, index, record
+from synps import entries, git, hooks, index, launch, record
 
 # brief, host, review and view are imported by the commands that use them: every hook starts a new
 # process, and their imports (http.server, importlib.metadata) would cost each prompt about 40 ms.
@@ -153,17 +152,7 @@ def status(
         with _rejecting():
             typer.echo(hooks.status_text(_root()))
         return
-    _run_hook(hooks.session_start)
-
-
-def _run_hook(handler: Callable[[dict], str]) -> None:
-    """Feed the hook JSON on stdin to handler and print its text; always exit 0."""
-    # Rule 5: a hook never blocks the session, so any error becomes one warning line.
-    try:
-        text = handler(json.loads(sys.stdin.buffer.read().decode("utf-8-sig")))
-    except Exception as error:  # noqa: BLE001
-        text = "synps: " + (str(error).strip().splitlines() or [type(error).__name__])[0] + "\n"
-    typer.echo(text, nl=False)
+    launch.run_hook(hooks.session_start)
 
 
 @app.command("brief")
@@ -196,13 +185,13 @@ app.add_typer(hook_app, name="hook")
 @hook_app.command("prompt")
 def hook_prompt() -> None:
     """UserPromptSubmit: print the top 3 Entries matching the user's message, one line each."""
-    _run_hook(hooks.prompt)
+    launch.run_hook(hooks.prompt)
 
 
 @hook_app.command("stop")
 def hook_stop() -> None:
     """Stop: remind the agent to record Decisions and update Project Status if the task changed files."""
-    _run_hook(hooks.stop)
+    launch.run_hook(hooks.stop)
 
 
 @app.command("review")
