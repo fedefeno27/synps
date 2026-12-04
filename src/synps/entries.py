@@ -98,11 +98,20 @@ class Snapshot:
     version: str
 
     def problems(self) -> list[Problem]:
-        """Return every invalid reason and missing Evidence item, ordered by path."""
+        """Return every invalid reason, missing Evidence item and unknown id mention, ordered by path."""
         paths = {e.id: e.path for e in self.valid}
         found = [Problem(p, r) for p, rs in self.invalid.items() for r in rs]
         found += [Problem(paths[i], f"evidence not found: {m}") for i, ms in self.missing_evidence.items() for m in ms]
+        # A replaced Entry is never edited, so its Replacement is the fix; reporting its mentions would never clear.
+        found += [Problem(e.path, f"mentions unknown id: {m}") for e in self.valid if e.id not in self.replaced_by
+                  for m in unknown_mentions(e, set(paths))]
         return sorted(found, key=lambda p: p.path)
+
+
+def unknown_mentions(entry: Entry, ids: set[str]) -> list[str]:
+    """Return the Decision ids entry's body names that are not in ids, in order, its own id excepted."""
+    mentioned = dict.fromkeys(m.group(0) for m in DECISION_ID.finditer(entry.body))
+    return [m for m in mentioned if m not in ids and m != entry.id]
 
 
 def mentions_term(title: str, text: str) -> bool:

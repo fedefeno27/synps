@@ -1,7 +1,6 @@
 """The Viewer: a read-only local web page over the Knowledge Base."""
 
 import json
-import re
 import webbrowser
 from importlib import metadata
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -9,9 +8,6 @@ from pathlib import Path
 from urllib.parse import parse_qs, unquote, urlsplit
 
 from synps import entries, index
-
-ID_MENTION = re.compile(entries.DECISION_ID.pattern)
-
 
 def payload(root: Path) -> dict:
     """Return every Entry with its Replacement, links and problems, and the version of exactly that read."""
@@ -66,8 +62,7 @@ def _describe(entry: entries.Entry, kb: entries.Snapshot, links: set[str], ids: 
 
 
 def _unresolved(entry: entries.Entry, ids: set[str]) -> list[dict]:
-    mentioned = dict.fromkeys(m.group(0) for m in ID_MENTION.finditer(entry.body))
-    return [{"level": "error", "text": f"Mentions {m}, which does not exist."} for m in mentioned if m not in ids and m != entry.id]
+    return [{"level": "error", "text": f"Mentions {m}, which does not exist."} for m in entries.unknown_mentions(entry, ids)]
 
 
 def _links(valid: list[entries.Entry]) -> dict[str, set[str]]:
@@ -78,7 +73,7 @@ def _links(valid: list[entries.Entry]) -> dict[str, set[str]]:
     links: dict[str, set[str]] = {i: set() for i in ids}
     for entry, found in zip(valid, named):
         mentioned = {entry.replaces} if entry.replaces else set()
-        mentioned |= {m.group(0) for m in ID_MENTION.finditer(entry.body)}
+        mentioned |= {m.group(0) for m in entries.DECISION_ID.finditer(entry.body)}
         mentioned |= {terms[t].id for t in found}
         for other in (mentioned & ids) - {entry.id}:
             links[entry.id].add(other)

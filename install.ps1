@@ -19,4 +19,4 @@ Write-Host "  1. Open a new terminal."
 Write-Host "  2. Go to your project folder, for example: cd D:\my-project"
 Write-Host "  3. Run: synps start"
 Write-Host "  4. Commit the files it lists."
-if ($Host.Name -eq "ConsoleHost") { Read-Host "Press Enter to close" }
+if ($Host.Name -eq "ConsoleHost" -and -not $env:CI) { Read-Host "Press Enter to close" }

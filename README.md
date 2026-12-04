@@ -8,9 +8,12 @@ Needs Claude Code and git.
 
 ## Installation
 
-Windows, no tools needed: right-click `install.ps1` and choose "Run with PowerShell". It installs uv (which brings Python) if missing, then SYNPS.
+No tools needed: download this repo, then run its installer. It installs uv (which brings Python) if missing, then SYNPS.
 
-macOS, Linux or Windows with [uv](https://docs.astral.sh/uv/): download this repo, then in its folder:
+- Windows: right-click `install.ps1` and choose "Run with PowerShell".
+- macOS or Linux: in the repo folder, run `sh install.sh`.
+
+With [uv](https://docs.astral.sh/uv/) already installed, in the repo folder:
 
 ```
 uv tool install .

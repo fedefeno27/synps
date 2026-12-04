@@ -105,8 +105,27 @@ th { font: var(--head-weight) 13px var(--font-head); text-transform: uppercase; 
 
   <section class="card" id="install">
     <h3>Install once per machine</h3>
-    <p>Run this from the SYNPS repo. The hooks call <code>synps</code> by name, so it must be on PATH.</p>
-    <figure class="ex"><figcaption>Install</figcaption>
+    <p>Download the SYNPS repo and run its installer: on Windows right-click <code>install.ps1</code> and choose "Run with PowerShell"; on macOS or Linux run <code>sh install.sh</code> in the repo folder. It installs uv (which brings Python) if it is missing, then SYNPS, and puts <code>synps</code> on PATH. The hooks call <code>synps</code> by name, so it must be on PATH.</p>
+    <figure class="ex"><figcaption>Install on Linux, on a machine without uv (package list shortened)</figcaption>
+<pre class="cmd"><span class="p">$ </span>sh install.sh</pre>
+<pre class="out">Installing uv (it also downloads Python for SYNPS)...
+downloading uv 0.13.12 x86_64-unknown-linux-gnu
+installing to /home/runner/.local/bin
+  uv
+  uvx
+everything's installed!
+Installing SYNPS...
+Resolved 14 packages in 367ms
+...
+Installed 1 executable: synps
+
+SYNPS is installed. Next:
+  1. Open a new terminal.
+  2. Go to your project folder, for example: cd ~/my-project
+  3. Run: synps start
+  4. Commit the files it lists.</pre></figure>
+    <p>With uv already installed, run this from the SYNPS repo instead; <code>--editable</code> makes your edits to the SYNPS source take effect without reinstalling.</p>
+    <figure class="ex"><figcaption>Install with uv</figcaption>
 <pre class="cmd"><span class="p">$ </span>uv tool install --editable .
 <span class="p">$ </span>synps --help</pre></figure>
     <p><code>synps &lt;command&gt; --help</code> shows the options of one command. All of them are listed in <a href="#commands">All commands</a>.</p>
@@ -336,7 +355,7 @@ replaced_by: 2026-11-02-aiohttp-http</pre></figure>
 
   <section class="card" id="review">
     <h3>Review and check</h3>
-    <p><code>synps review</code> lists the Entries the agent recorded since your last review, then marks them reviewed. To undo one, <code>git revert</code> its commit. <code>synps check</code> validates every Entry, link and piece of Evidence, and exits 1 on any problem. Evidence that has gone missing since recording is only a warning: the Decision stays valid and keeps its Replacement.</p>
+    <p><code>synps review</code> lists the Entries the agent recorded since your last review, then marks them reviewed. To undo one, <code>git revert</code> its commit. <code>synps check</code> validates every Entry, link and piece of Evidence, reports Decision ids a body names that do not exist, and exits 1 on any problem. Evidence that has gone missing since recording is only a warning: the Decision stays valid and keeps its Replacement.</p>
     <figure class="ex"><figcaption>Review</figcaption>
 <pre class="cmd"><span class="p">$ </span>synps review</pre>
 <pre class="out">2026-11-02-aiohttp-http | Use aiohttp for HTTP calls [replaces 2026-11-02-httpx-http-calls]</pre></figure>
@@ -348,6 +367,9 @@ replaced_by: 2026-11-02-aiohttp-http</pre></figure>
 <pre class="out">2026-11-02-retry | Retry three times [evidence not found: src/retry.py]</pre>
 <pre class="cmd"><span class="p">$ </span>synps check</pre>
 <pre class="out"><span class="bad">knowledge/decisions/2026-11-02-retry.md: evidence not found: src/retry.py</span></pre></figure>
+    <figure class="ex"><figcaption>A body names a Decision id that was never recorded (a Replaced Entry is never reported: its Replacement is the fix)</figcaption>
+<pre class="cmd"><span class="p">$ </span>synps check</pre>
+<pre class="out"><span class="bad">knowledge/decisions/2026-11-02-retry.md: mentions unknown id: 2026-10-15-backoff</span></pre></figure>
   </section>
   <section class="card" id="viewer">
     <h3>See the Knowledge Base</h3>

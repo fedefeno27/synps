@@ -39,6 +39,35 @@ def test_check_reports_problems_with_relative_paths(tmp_path: Path, monkeypatch)
     assert result.output == "knowledge/glossary/x.md: missing front matter\n"
 
 
+def write_decision(root: Path, id_: str, body: str, extra: str = "") -> None:
+    path = root / "knowledge" / "decisions" / f"{id_}.md"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(f"---\nid: {id_}\ntype: decision\ntitle: T\nevidence: [README.md]\n{extra}---\n{body}\n", encoding="utf-8")
+
+
+def test_check_reports_mentions_of_unknown_entries(tmp_path: Path, monkeypatch):
+    (tmp_path / "README.md").write_text("x", encoding="utf-8")
+    write_decision(tmp_path, "2026-11-01-a", "Builds on 2026-11-02-b and 2026-10-01-never-recorded.")
+    write_decision(tmp_path, "2026-11-02-b", "Fine.")
+    monkeypatch.chdir(tmp_path)
+
+    result = runner.invoke(app, ["check"])
+
+    assert result.exit_code == 1
+    assert result.output == "knowledge/decisions/2026-11-01-a.md: mentions unknown id: 2026-10-01-never-recorded\n"
+
+
+def test_check_ignores_own_id_and_mentions_in_replaced_entries(tmp_path: Path, monkeypatch):
+    (tmp_path / "README.md").write_text("x", encoding="utf-8")
+    write_decision(tmp_path, "2026-11-01-old", "Example: 2026-10-01-never-recorded.")
+    write_decision(tmp_path, "2026-11-02-new", "This is 2026-11-02-new.", extra="replaces: 2026-11-01-old\n")
+    monkeypatch.chdir(tmp_path)
+
+    result = runner.invoke(app, ["check"])
+
+    assert result.output == "ok: 2 entries\n"
+
+
 def test_check_without_knowledge_folder(tmp_path: Path, monkeypatch):
     monkeypatch.chdir(tmp_path)
 
