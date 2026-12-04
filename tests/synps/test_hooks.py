@@ -408,3 +408,18 @@ def test_turn_outside_git_tracks_nothing(tmp_path):
     assert turn.begin(tmp_path, "t1") == ""
     turn.end(tmp_path, "t1")
     assert turn.begin(tmp_path, "t1") == ""
+
+
+def test_each_hook_starts_git_twice(root, started, monkeypatch):
+    # Each git process costs about 20 ms on Windows, paid on every message.
+    calls = []
+    real = subprocess.run
+    monkeypatch.setattr(subprocess, "run", lambda cmd, *a, **k: (calls.append(cmd[0]), real(cmd, *a, **k))[1])
+    prompt(root, "change something")
+    assert calls.count("git") == 2
+
+    calls.clear()
+    (root / "README.md").write_text("changed", encoding="utf-8")
+    stop(root)
+    assert calls.count("git") == 2
+    assert started == [["README.md"]]
