@@ -42,12 +42,12 @@ def reasons(root: Path) -> list[str]:
 
 
 def test_valid_entries_have_no_problems(root):
-    write(root, "decisions/2026-11-02-markdown-truth.md", decision("2026-11-02-markdown-truth"))
+    write(root, "decisions/2026-11-02-markdown-source.md", decision("2026-11-02-markdown-source"))
     write(root, "glossary/brief.md", "---\nid: brief\ntype: term\ntitle: Brief\n---\nA Brief.\n")
     write(root, "status/project-status.md", "---\nid: project-status\ntype: status\ntitle: Status\n---\nGoal.\n")
 
     assert check(root) == []
-    assert [e.id for e in load(root)] == ["2026-11-02-markdown-truth", "brief", "project-status"]
+    assert [e.id for e in load(root)] == ["2026-11-02-markdown-source", "brief", "project-status"]
 
 
 def test_missing_front_matter(root):

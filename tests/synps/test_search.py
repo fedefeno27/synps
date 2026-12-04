@@ -31,8 +31,8 @@ def root(tmp_path: Path, monkeypatch) -> Path:
     (tmp_path / "README.md").write_text("x", encoding="utf-8")
     write(tmp_path, "decisions/2026-11-01-sqlite-truth.md",
           decision("2026-11-01-sqlite-truth", "SQLite is the source of truth", "Store Entries in SQLite."))
-    write(tmp_path, "decisions/2026-11-02-markdown-truth.md",
-          decision("2026-11-02-markdown-truth", "Markdown is the source of truth",
+    write(tmp_path, "decisions/2026-11-02-markdown-source.md",
+          decision("2026-11-02-markdown-source", "Markdown is the source of truth",
                    "Entries are Markdown files; the index is derived and calls fetchAll on refresh.",
                    extra="replaces: 2026-11-01-sqlite-truth\n"))
     write(tmp_path, "glossary/brief.md", term("brief", "Brief", "Size-capped context for a sub-agent.", "[agents]"))
@@ -53,17 +53,17 @@ def test_search_prints_one_compact_line_per_hit(root):
 
     assert result.exit_code == 0
     assert result.output.splitlines() == [
-        "2026-11-02-markdown-truth | Markdown is the source of truth"
+        "2026-11-02-markdown-source | Markdown is the source of truth"
         " | Entries are Markdown files; the index is derived and calls fetchAll on refresh."
     ]
 
 
 def test_replaced_decisions_are_hidden_unless_history(root):
-    assert ids(run("search", "truth").output) == ["2026-11-02-markdown-truth"]
+    assert ids(run("search", "truth").output) == ["2026-11-02-markdown-source"]
 
     history = run("search", "truth", "--history").output
     assert "2026-11-01-sqlite-truth | SQLite is the source of truth | " in history
-    assert "[replaced by 2026-11-02-markdown-truth]" in history
+    assert "[replaced by 2026-11-02-markdown-source]" in history
 
 
 def test_filter_by_type_and_tag(root):
@@ -73,7 +73,7 @@ def test_filter_by_type_and_tag(root):
 
 
 def test_camel_case_identifier_found_by_its_parts(root):
-    assert ids(run("search", "fetch").output) == ["2026-11-02-markdown-truth"]
+    assert ids(run("search", "fetch").output) == ["2026-11-02-markdown-source"]
 
 
 @pytest.mark.parametrize("query", ['synps-search', '"unbalanced', "a AND OR NOT (", "*", "--", "NEAR(a b)", "'"])
@@ -83,7 +83,7 @@ def test_punctuation_never_crashes(root, query):
 
 
 def test_stemming_matches_plural(root):
-    assert ids(run("search", "entry").output)[0] == "2026-11-02-markdown-truth"
+    assert ids(run("search", "entry").output)[0] == "2026-11-02-markdown-source"
 
 
 def test_no_matches_is_logged(root):
@@ -134,7 +134,7 @@ def test_cross_entry_invalid_entries_are_not_indexed(root):
                    extra="replaces: does-not-exist\n"))
 
     assert ids(run("search", "truth", "--history").output) == [
-        "2026-11-01-sqlite-truth", "2026-11-02-markdown-truth"
+        "2026-11-01-sqlite-truth", "2026-11-02-markdown-source"
     ]
     assert run("search", "bad").output == "no matches\n"
 
@@ -156,7 +156,7 @@ def test_corrupt_or_empty_index_is_rebuilt(root, damage):
     run("search", "truth")
     (root / "knowledge" / ".index.sqlite").write_bytes(damage)
 
-    assert ids(run("search", "truth").output) == ["2026-11-02-markdown-truth"]
+    assert ids(run("search", "truth").output) == ["2026-11-02-markdown-source"]
 
 
 def test_file_deleted_during_refresh_is_skipped(root, monkeypatch):
@@ -185,7 +185,7 @@ def test_show_prints_one_full_entry_with_replaced_by(root):
     assert result.exit_code == 0
     assert result.output == (
         decision("2026-11-01-sqlite-truth", "SQLite is the source of truth", "Store Entries in SQLite.")
-        + "replaced_by: 2026-11-02-markdown-truth\n"
+        + "replaced_by: 2026-11-02-markdown-source\n"
     )
 
 
@@ -199,14 +199,14 @@ def test_show_unknown_id(root):
 def test_check_and_search_agree_on_replacement_when_evidence_is_missing(root):
     """Missing Evidence is reported but does not change who replaces whom."""
     write(root, "decisions/2026-11-03-a.md", decision("2026-11-03-a", "Alpha", "Alpha body.",
-                                                      extra="replaces: 2026-11-02-markdown-truth\n")
+                                                      extra="replaces: 2026-11-02-markdown-source\n")
           .replace("README.md", "missing.md"))
     write(root, "decisions/2026-11-04-b.md", decision("2026-11-04-b", "Beta", "Beta body.",
-                                                      extra="replaces: 2026-11-02-markdown-truth\n"))
+                                                      extra="replaces: 2026-11-02-markdown-source\n"))
 
     check = run("check").output
     assert "knowledge/decisions/2026-11-03-a.md: evidence not found: missing.md" in check
-    assert "knowledge/decisions/2026-11-04-b.md: 2026-11-02-markdown-truth is already replaced by 2026-11-03-a" in check
+    assert "knowledge/decisions/2026-11-04-b.md: 2026-11-02-markdown-source is already replaced by 2026-11-03-a" in check
 
     history = run("search", "truth", "--history").output
     assert "[replaced by 2026-11-03-a]" in history
@@ -221,7 +221,7 @@ def test_files_unchanged_since_well_before_indexing_are_not_read_again(root, mon
     read_bytes = Path.read_bytes
     monkeypatch.setattr(Path, "read_bytes", lambda self: reads.append(self) or read_bytes(self))
 
-    assert ids(run("search", "truth").output) == ["2026-11-02-markdown-truth"]
+    assert ids(run("search", "truth").output) == ["2026-11-02-markdown-source"]
     assert reads == []
 
 
@@ -244,18 +244,18 @@ def test_a_quoted_phrase_matches_only_those_exact_words_in_that_order(root):
     write(root, "decisions/2026-11-03-truth-source.md",
           decision("2026-11-03-truth-source", "The truth has one source", "Keep a single source of the truth."))
 
-    assert ids(run("search", '"source of truth"').output) == ["2026-11-02-markdown-truth"]
+    assert ids(run("search", '"source of truth"').output) == ["2026-11-02-markdown-source"]
 
 
 def test_a_quoted_word_matches_neither_other_word_forms_nor_longer_words(root):
-    assert ids(run("search", "entry").output)[0] == "2026-11-02-markdown-truth"
+    assert ids(run("search", "entry").output)[0] == "2026-11-02-markdown-source"
     assert run("search", '"entry"').output == "no matches\n"
     assert run("search", '"fetch"').output == "no matches\n"
-    assert ids(run("search", '"fetchAll"').output) == ["2026-11-02-markdown-truth"]
+    assert ids(run("search", '"fetchAll"').output) == ["2026-11-02-markdown-source"]
 
 
 def test_unquoted_words_still_rank_among_entries_with_the_phrase(root):
-    assert ids(run("search", '"source of truth"', "sqlite", "--history").output) == ["2026-11-01-sqlite-truth", "2026-11-02-markdown-truth"]
+    assert ids(run("search", '"source of truth"', "sqlite", "--history").output) == ["2026-11-01-sqlite-truth", "2026-11-02-markdown-source"]
 
 
 def test_a_quoted_search_with_no_match_is_logged_and_has_no_closest_word_fallback(root):
@@ -267,7 +267,7 @@ def test_a_quoted_search_with_no_match_is_logged_and_has_no_closest_word_fallbac
 
 def test_the_hook_and_brief_search_ignore_quotes(root):
     with index.session(root) as kb:
-        assert [h.id for h in kb.search('"entry"')] == ["2026-11-02-markdown-truth"]
+        assert [h.id for h in kb.search('"entry"')] == ["2026-11-02-markdown-source"]
 
 
 def test_an_alias_finds_its_entry(root):

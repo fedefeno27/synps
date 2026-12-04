@@ -175,8 +175,11 @@ def test_stop_without_a_transcript_records_nothing(root, started):
     assert started == []
 
 
-def test_stop_detects_same_size_edit_with_restored_mtime(root, started):
+def test_stop_detects_same_size_edit_with_restored_mtime_in_git_racy_window(root, started):
     path = root / "README.md"
+    # git re-reads only files not older than its index (in whole seconds); outside that window the edit is unseen.
+    mtime = path.stat().st_mtime_ns
+    os.utime(root / ".git" / "index", ns=(mtime, mtime))
     prompt(root, "change something")
     before = path.stat()
     path.write_text("y" * before.st_size, encoding="utf-8")

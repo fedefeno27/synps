@@ -52,7 +52,7 @@ def hook(root: Path, payload: str | None = None):
 def test_hook_prints_status_and_counts_active_decisions(root, tmp_path_factory, monkeypatch):
     write_status(root, "Goal: ship v1.\n")
     write_decision(root, "2026-11-01-sqlite-truth", "Store in SQLite")
-    write_decision(root, "2026-11-02-markdown-truth", "Store in Markdown", replaces="2026-11-01-sqlite-truth")
+    write_decision(root, "2026-11-02-markdown-source", "Store in Markdown", replaces="2026-11-01-sqlite-truth")
     write_decision(root, "2026-11-03-fts5-index", "Index with FTS5")
     monkeypatch.chdir(tmp_path_factory.mktemp("elsewhere"))
 
